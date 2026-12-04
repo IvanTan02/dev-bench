@@ -29,6 +29,7 @@
 | 2026-12-04 | JSON tool uses its own parser, not `JSON.parse` | Keeps 64-bit numbers and escapes exact; positioned errors on WebKit; no stack overflow on deep nesting |
 | 2026-12-04 | JSON shipped in two PRs: core, then table view | Table view is as large as the rest of the tool |
 | 2026-12-04 | `tauri-plugin-dialog` + one Rust command (`save_text_file`) for saving files | WKWebView can't save downloads; no fs plugin needed, and only the path the user picks is written |
+| 2026-12-04 | JWT part colours blue / violet / teal (`--jwt-*`), from the prototype | `MASTER.md` had no JWT colours; the prototype's match the syntax palette, so contrast is already checked |
 
 ---
 
@@ -75,10 +76,10 @@
 - [x] 5 MB input without freezing the UI
 
 ### JWT inspector (`jwt`)
-- [ ] Decode header and payload, color-coded token parts
-- [ ] `exp` / `iat` / `nbf` as readable dates; flag expired / not-yet-valid
-- [ ] Verify locally: HS256/384/512 (secret); RS/ES/PS (PEM or JWK public key) via WebCrypto
-- [ ] "Never leaves this Mac" notice; secrets never persisted
+- [x] Decode header and payload, color-coded token parts
+- [x] `exp` / `iat` / `nbf` as readable dates; flag expired / not-yet-valid
+- [x] Verify locally: HS256/384/512 (secret); RS/ES/PS (PEM or JWK public key) via WebCrypto
+- [x] "Never leaves this Mac" notice; secrets never persisted
 
 ### Base64 (`base64`)
 - [ ] Text encode / decode, UTF-8 safe, standard + URL-safe

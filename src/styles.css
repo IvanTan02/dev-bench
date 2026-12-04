@@ -35,6 +35,9 @@
   --syntax-string: #b45309;
   --syntax-number: #1d4ed8;
   --syntax-boolean: #7c3aed;
+  --jwt-header: #1d4ed8;
+  --jwt-payload: #7c3aed;
+  --jwt-signature: #0f766e;
   --toast: #18181b;
   --on-toast: #fafafa;
   --overlay: rgb(9 9 11 / 0.32);
@@ -73,6 +76,12 @@
     --syntax-string: #fbbf24;
     --syntax-number: #93c5fd;
     --syntax-boolean: #c4b5fd;
+    --jwt-header: #93c5fd;
+    --jwt-payload: #c4b5fd;
+    --jwt-signature: #5eead4;
+    --jwt-header: #93c5fd;
+    --jwt-payload: #c4b5fd;
+    --jwt-signature: #5eead4;
     --toast: #fafafa;
     --on-toast: #09090b;
     --overlay: rgb(0 0 0 / 0.5);
@@ -146,6 +155,9 @@
   --color-syntax-string: var(--syntax-string);
   --color-syntax-number: var(--syntax-number);
   --color-syntax-boolean: var(--syntax-boolean);
+  --color-jwt-header: var(--jwt-header);
+  --color-jwt-payload: var(--jwt-payload);
+  --color-jwt-signature: var(--jwt-signature);
 
   --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-display: 'Geist Variable', 'Inter Variable', -apple-system, system-ui, sans-serif;

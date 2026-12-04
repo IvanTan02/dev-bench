@@ -45,6 +45,7 @@ Generated with `ui-ux-pro-max` (`--design-system`, variance 3, motion 2, density
 | `--warning` | `#A16207` | `#FBBF24` | Not yet valid, caution |
 | `--find` / `--find-current` | yellow 40% / orange 40% + 1.5px ring | yellow 30% / orange 50% | Find matches only |
 | Syntax: key / string / number / boolean | `#0F766E` / `#B45309` / `#1D4ED8` / `#7C3AED` | `#5EEAD4` / `#FBBF24` / `#93C5FD` / `#C4B5FD` | Code views |
+| JWT parts: header / payload / signature (`--jwt-*`) | `#1D4ED8` / `#7C3AED` / `#0F766E` | `#93C5FD` / `#C4B5FD` / `#5EEAD4` | Colour-coded token parts (JWT tool), from the prototype |
 
 Never hardcode hex in components — Tailwind reads these variables.
 
