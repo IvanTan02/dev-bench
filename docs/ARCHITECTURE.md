@@ -56,7 +56,7 @@ export interface ToolManifest {
   description: string;
   category: Category;
   keywords: string[];
-  icon: string;                      // Tabler outline icon name
+  icon: LucideIcon;                  // component from 'lucide-react'
   component: React.LazyExoticComponent<React.ComponentType>;
   // Reserved for v0.2 smart paste:
   // detect?: (input: string) => number; // 0..1 confidence
@@ -88,8 +88,10 @@ Category display order: Time · Data · Encoding · Security · Generators · Te
 
 ## Security and privacy
 
-- CSP in `tauri.conf.json`: `default-src 'self'; connect-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'`. No remote fonts or scripts.
-- Tauri capabilities: only the plugins actually used (clipboard, global-shortcut, window-state, updater). The updater is the only network access and happens in Rust, outside the WebView.
+- CSP in `tauri.conf.json`: `default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'`. No remote fonts or scripts.
+  - Why `connect-src` isn't `'none'`: Tauri 2 delivers `invoke()` calls (clipboard, window dragging) over its custom `ipc:` protocol, with `http://ipc.localhost` as the fallback. Both stay inside the app; no network host is ever allowed.
+  - `devCsp` additionally allows `ws://localhost:1420` for Vite hot reload during `tauri dev` only.
+- Tauri capabilities (`src-tauri/capabilities/default.json`): only what's used — today `core:default`, `core:window:allow-start-dragging`, clipboard read/write text. Global shortcut, window state and updater are added in Phase 2–3. The updater is the only network access and happens in Rust, outside the WebView.
 - Crypto (JWT verify, hashes, UUIDs) uses WebCrypto.
 
 ## Performance targets
@@ -104,29 +106,11 @@ Category display order: Time · Data · Encoding · Security · Generators · Te
 
 ## Design tokens
 
-Defined as CSS variables on `:root` (light) and `[data-theme="dark"]` / `prefers-color-scheme: dark`, then mapped in `tailwind.config`. Components use Tailwind classes or `var(--…)` — never raw hex.
+The full system (tokens, type scale, components, contrast checks) is in **`design-system/MASTER.md`**. Implementation: CSS variables on `:root` (light), `prefers-color-scheme: dark` and `[data-theme="dark"]` in `src/styles.css`, mapped to Tailwind with `@theme inline` (`bg-surface`, `text-muted`, `border-border-input`, `text-accent-text`, `rounded-control`, `shadow-popover`, …). Components never use raw hex.
 
-| Token | Light | Dark |
-|---|---|---|
-| `--bg` | `#ffffff` | `#1e1e20` |
-| `--sidebar` | `#f1f1f3` | `#28282b` |
-| `--panel` | `#f6f6f8` | `#2a2a2d` |
-| `--border` | `#e2e2e7` | `#3a3a3e` |
-| `--text` | `#1d1d1f` | `#ececf0` |
-| `--text-muted` | `#6e6e76` | `#9a9aa2` |
-| `--code-bg` | `#fafafb` | `#18181a` |
-| `--accent` | `#14b8a6` | `#14b8a6` |
-| `--accent-bg` | accent @ 15% | accent @ 15% |
-| `--find-highlight` | `rgba(250,204,21,.45)` | `rgba(250,204,21,.35)` |
-| `--success` | `#22c55e` | `#22c55e` |
-| `--danger` | `#f87171` | `#f87171` |
-| `--jwt-header` | `#f472b6` | `#f472b6` |
-| `--jwt-payload` | `#a78bfa` | `#a78bfa` |
-| `--jwt-signature` | `#2dd4bf` | `#2dd4bf` |
+Fonts are bundled from `@fontsource-variable/{inter,geist,geist-mono}`; icons are `lucide-react` components (1.5 px stroke, 16 px).
 
-Typography: `-apple-system` (SF Pro) 12 px UI, `ui-monospace` (SF Mono) 11.5 px code. Radii: 6 px controls, 10 px window/popovers. Icons: Tabler outline, 14–16 px.
-
-Layout: 38 px titlebar · 150 px sidebar · per-tool toolbar · find bar · content.
+Layout: 44 px titlebar · 240 px sidebar · tool header · one workspace surface (`.split` stacks under 960 px via a container query) · status bar.
 
 ## Future hooks
 
