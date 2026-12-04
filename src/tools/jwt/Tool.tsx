@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { json } from '@codemirror/lang-json';
 import { EditorView } from '@codemirror/view';
-import { Eye, EyeOff, ShieldCheck, ShieldX, TriangleAlert } from 'lucide-react';
+import {
+  Eye,
+  EyeOff,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ShieldCheck,
+  ShieldX,
+  TriangleAlert,
+} from 'lucide-react';
 import type { Result } from '@/lib/result';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { useNow } from '@/lib/useNow';
@@ -118,6 +126,8 @@ export function Tool() {
   const [secret, setSecret] = useState('');
   const [publicKey, setPublicKey] = useState('');
   const [showSecret, setShowSecret] = useState(false);
+  // Hide the input to give the decoded panes the whole workspace.
+  const [inputHiddenPref, setInputHidden] = usePersistentState(TOOL_ID, 'inputHidden', false);
   const now = useNow(1000);
 
   const setInput = (text: string) => {
@@ -335,12 +345,16 @@ export function Tool() {
     </section>
   );
 
+  // Never hide the only place you can paste into: hiding needs something decoded to show.
+  const inputHidden = inputHiddenPref && decoded !== null;
+
   return (
     <>
       <Workspace>
         <SplitPane
+          single={inputHidden}
           left={
-            <Pane>
+            <Pane hidden={inputHidden}>
               <PaneHeader
                 title="Encoded token"
                 actions={
@@ -354,6 +368,13 @@ export function Tool() {
                       <Button variant="ghost" size="sm" onClick={() => setInput('')}>
                         Clear
                       </Button>
+                    )}
+                    {decoded && (
+                      <IconButton
+                        icon={PanelLeftClose}
+                        label="Hide token"
+                        onClick={() => setInputHidden(true)}
+                      />
                     )}
                   </>
                 }
@@ -399,7 +420,20 @@ export function Tool() {
             ) : (
               <Pane className="overflow-auto">
                 <PaneHeader
-                  title={<PartTitle part="header">Header</PartTitle>}
+                  title={
+                    inputHidden ? (
+                      <span className="-ml-2 flex items-center gap-1">
+                        <IconButton
+                          icon={PanelLeftOpen}
+                          label="Show token"
+                          onClick={() => setInputHidden(false)}
+                        />
+                        <PartTitle part="header">Header</PartTitle>
+                      </span>
+                    ) : (
+                      <PartTitle part="header">Header</PartTitle>
+                    )
+                  }
                   actions={
                     <CopyButton
                       text={decoded.header.pretty}

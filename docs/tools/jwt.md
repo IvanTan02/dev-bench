@@ -38,6 +38,7 @@ Read what's inside a JSON Web Token from a log, header or bug report, see whethe
 ## Options
 
 - **Secret encoding** (UTF-8 / Base64): persisted.
+- **Hide token** (persisted). The button in the Encoded token header collapses the left pane, so the decoded panes get the full width. **Show token** in the Header pane brings it back. The pane can only be hidden while a token decodes, so the paste field is never hidden.
 - **Token:** persisted when it's 256 KB or smaller.
 - **Secret and public key:** **never persisted.** They're held in React state only and are gone on relaunch.
 
