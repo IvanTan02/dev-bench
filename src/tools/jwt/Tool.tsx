@@ -205,7 +205,9 @@ export function Tool() {
         ? { tone: 'text-success', text: 'Signature verified' }
         : { tone: 'text-danger', text: 'Signature doesn’t match' }
       : info && !info.ok
-        ? { tone: 'text-warning', text: decoded.alg ? `Can’t verify ${decoded.alg}` : 'No alg' }
+        ? decoded.alg?.toLowerCase() === 'none' || !decoded.parts.signature
+          ? { tone: 'text-danger', text: 'Unsigned token' }
+          : { tone: 'text-warning', text: decoded.alg ? `Can’t verify ${decoded.alg}` : 'No alg' }
         : { tone: 'text-muted', text: 'Signature not checked' };
 
   const verifySection = decoded && (
