@@ -26,6 +26,8 @@
 | 2026-12-04 | CSP `connect-src` = Tauri IPC only (`ipc: http://ipc.localhost`), not `'none'` | Tauri 2's `invoke()` needs it; still no network host |
 | 2026-12-04 | Lucide icons and bundled Inter / Geist fonts (supersedes Tabler + SF Pro) | Matches `design-system/MASTER.md` |
 | 2026-12-04 | TypeScript pinned to ~6.0 | `typescript-eslint` doesn't support TS 7 yet |
+| 2026-12-04 | JSON tool uses its own parser, not `JSON.parse` | Keeps 64-bit numbers and escapes exact; positioned errors on WebKit; no stack overflow on deep nesting |
+| 2026-12-04 | JSON shipped in two PRs: core, then table view | Table view is as large as the rest of the tool |
 
 ---
 
@@ -55,10 +57,10 @@
 - [x] "Now" button
 
 ### JSON (`json`)
-- [ ] Format (2 / 4 spaces / tabs), minify
-- [ ] Validate with line + column and highlighted error position
-- [ ] Sort keys
-- [ ] Collapsible tree; click a node to copy its path (`$.users[3].email`)
+- [x] Format (2 / 4 spaces / tabs), minify
+- [x] Validate with line + column and highlighted error position
+- [x] Sort keys
+- [x] Collapsible tree; click a node to copy its path (`$.users[3].email`)
 - [ ] **Table view** for arrays (root or node selected in tree):
   - [ ] Columns = union of object keys; nested values shown compactly, click to open in tree
   - [ ] Global search with highlighted matches
@@ -67,7 +69,7 @@
   - [ ] "Showing N of M rows" count
   - [ ] Row virtualization (10k+ rows stay smooth)
   - [ ] Copy filtered rows as JSON
-- [ ] 5 MB input without freezing the UI
+- [x] 5 MB input without freezing the UI
 
 ### JWT inspector (`jwt`)
 - [ ] Decode header and payload, color-coded token parts

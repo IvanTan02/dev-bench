@@ -4,6 +4,8 @@ export { CopyButton } from './CopyButton';
 export { DataTable, type Column } from './DataTable';
 export { DateTimePicker, type WallTime } from './DateTimePicker';
 export { Editor } from './Editor';
+export { syntaxColors } from './syntax';
+export { errorMarker } from './editorError';
 export { ErrorBanner } from './ErrorBanner';
 export { Field, inputClass } from './Field';
 export { EmptyState, Pane, PaneBody, PaneHeader, SplitPane, StatusBar, Workspace } from './Layout';

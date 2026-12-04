@@ -142,6 +142,10 @@
   --color-toast: var(--toast);
   --color-on-toast: var(--on-toast);
   --color-overlay: var(--overlay);
+  --color-syntax-key: var(--syntax-key);
+  --color-syntax-string: var(--syntax-string);
+  --color-syntax-number: var(--syntax-number);
+  --color-syntax-boolean: var(--syntax-boolean);
 
   --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-display: 'Geist Variable', 'Inter Variable', -apple-system, system-ui, sans-serif;
