@@ -2,7 +2,7 @@
 
 - **id:** `<kebab-case-id>`
 - **Category:** time | data | encoding | security | generators | text | web
-- **Icon:** `<tabler-outline-icon-name>`
+- **Icon:** `<LucideIconComponent>` (from `lucide-react`, e.g. `Clock`)
 - **Keywords (⌘K):** <comma-separated extra search terms>
 - **Target release:** v0.x
 

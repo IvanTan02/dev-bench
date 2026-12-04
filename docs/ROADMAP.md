@@ -48,11 +48,11 @@
 ## Phase 1 — v0.1 tools
 
 ### Time converter (`timestamp`)
-- [ ] Paste any Unix timestamp; auto-detect seconds / ms / µs / ns
-- [ ] Output ISO 8601, RFC 2822, local, UTC, relative ("3 days ago")
-- [ ] Time zone picker for the local output
-- [ ] Reverse: date picker / typed date → Unix seconds and ms
-- [ ] "Now" button
+- [x] Paste any Unix timestamp; auto-detect seconds / ms / µs / ns
+- [x] Output ISO 8601, RFC 2822, local, UTC, relative ("3 days ago")
+- [x] Time zone picker for the local output
+- [x] Reverse: date picker / typed date → Unix seconds and ms
+- [x] "Now" button
 
 ### JSON (`json`)
 - [ ] Format (2 / 4 spaces / tabs), minify
