@@ -4,12 +4,14 @@ import {
   ancestors,
   applyView,
   buildTable,
+  exportFileName,
   findArrays,
   matchesFilter,
   nodeAt,
   parseFilter,
   parsePath,
   rowsToJson,
+  toDelimited,
   INDEX_COLUMN,
   VALUE_COLUMN,
 } from './tableLogic';
@@ -157,5 +159,49 @@ describe('paths', () => {
       '$.data.users',
       '$.data.users[0]',
     ]);
+  });
+});
+
+describe('export', () => {
+  const t = buildTable(
+    arr(`[
+      {"id": 12345678901234567890, "name": "Ada, \\"the\\" first", "tags": ["a","b"], "note": null},
+      {"id": 2, "name": "=SUM(A1)", "bio": "line 1\\nline 2", "phone": "+60123"},
+      {"id": 3, "name": " padded ", "ok": true}
+    ]`),
+    '$.users',
+  );
+
+  it('writes RFC 4180 CSV with exact numbers, quoting and full nested JSON', () => {
+    expect(toDelimited(t, t.rows, 'csv')).toBe(
+      [
+        'id,name,tags,note,bio,phone,ok',
+        '12345678901234567890,"Ada, ""the"" first","[""a"",""b""]",,,,',
+        `2,'=SUM(A1),,,"line 1\nline 2",'+60123,`,
+        '3," padded ",,,,,true',
+        '',
+      ].join('\r\n'),
+    );
+  });
+
+  it('writes TSV for pasting into spreadsheets', () => {
+    const out = toDelimited(t, t.rows.slice(0, 1), 'tsv');
+    expect(out.split('\n')).toEqual([
+      'id\tname\ttags\tnote\tbio\tphone\tok',
+      '12345678901234567890\t"Ada, ""the"" first"\t"[""a"",""b""]"\t\t\t\t',
+      '',
+    ]);
+  });
+
+  it('exports only the rows given, and a value column for scalars', () => {
+    const s = buildTable(arr('[1, "x"]'), '$');
+    expect(toDelimited(s, s.rows.slice(1), 'csv')).toBe('(value)\r\nx\r\n');
+  });
+
+  it('names the file after the array', () => {
+    expect(exportFileName('$.data.users', 'csv')).toBe('users.csv');
+    expect(exportFileName('$.data["order items"][0].lines', 'tsv')).toBe('lines.tsv');
+    expect(exportFileName('$["héllo wörld"]', 'csv')).toBe('h-llo-w-rld.csv');
+    expect(exportFileName('$', 'csv')).toBe('rows.csv');
   });
 });

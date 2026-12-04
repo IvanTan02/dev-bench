@@ -1,11 +1,27 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, ListTree, Search, X } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  Braces,
+  ClipboardCopy,
+  FileDown,
+  ListTree,
+  Search,
+  Sheet,
+  Upload,
+  X,
+} from 'lucide-react';
+import { copyText } from '@/lib/copy';
+import { saveTextFile } from '@/lib/native';
+import { toast } from '@/lib/toast';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
-import { Button, CopyButton, SearchSelect, cx, useFindOverride } from '@/ui';
+import { Button, Menu, SearchSelect, cx, useFindOverride, type MenuItem } from '@/ui';
 import {
   applyView,
   INDEX_COLUMN,
+  exportFileName,
   rowsToJson,
+  toDelimited,
   type ArrayInfo,
   type Cell,
   type Sort,
@@ -127,6 +143,49 @@ export function Table({
     setFilters({});
   };
 
+  // Export what's showing: the filtered, sorted rows.
+  const n = `${rows.length.toLocaleString('en-US')} ${rows.length === 1 ? 'row' : 'rows'}`;
+  const exportItems: MenuItem[] = [
+    {
+      label: 'Save as CSV…',
+      detail: 'For Excel, Numbers or Google Sheets',
+      icon: FileDown,
+      onSelect: () => {
+        const fileName = exportFileName(path, 'csv');
+        saveTextFile({
+          fileName,
+          // The BOM makes Excel read the file as UTF-8 (accents, emoji).
+          contents: '\ufeff' + toDelimited(table, rows, 'csv'),
+          filterName: 'CSV',
+          extensions: ['csv'],
+          mimeType: 'text/csv;charset=utf-8',
+        }).then(
+          (r) => r === 'saved' && toast(`Saved ${n} to ${fileName}`),
+          (e: unknown) => toast(`Couldn't save the file. ${String(e)}`, 'error'),
+        );
+      },
+    },
+    {
+      label: 'Copy as CSV',
+      detail: 'Comma-separated text',
+      icon: ClipboardCopy,
+      onSelect: () => void copyText(toDelimited(table, rows, 'csv'), `Copied ${n} as CSV`),
+    },
+    {
+      label: 'Copy for spreadsheets',
+      detail: 'Tab-separated: paste straight into cells',
+      icon: Sheet,
+      onSelect: () =>
+        void copyText(toDelimited(table, rows, 'tsv'), `Copied ${n} for spreadsheets`),
+    },
+    {
+      label: 'Copy as JSON',
+      detail: 'The rows exactly as written',
+      icon: Braces,
+      onSelect: () => void copyText(rowsToJson(rows), `Copied ${n} as JSON`),
+    },
+  ];
+
   const first = Math.max(0, Math.floor(scrollTop / ROW_H) - OVERSCAN);
   const last = Math.min(rows.length, Math.ceil((scrollTop + height) / ROW_H) + OVERSCAN);
   const q = view.search.trim();
@@ -185,12 +244,7 @@ export function Table({
             ? `${rows.length.toLocaleString('en-US')} of ${table.rows.length.toLocaleString('en-US')}`
             : `${table.rows.length.toLocaleString('en-US')} rows`}
         </span>
-        <CopyButton
-          text={() => rowsToJson(rows)}
-          label="Copy rows"
-          showLabel
-          toast={`Copied ${rows.length.toLocaleString('en-US')} rows`}
-        />
+        <Menu label="Export" icon={Upload} items={exportItems} />
       </div>
 
       <div

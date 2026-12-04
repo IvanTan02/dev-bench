@@ -28,7 +28,12 @@ One output pane with a view switch: **Formatted · Tree · Table**.
   - **Search rows** matches every column and highlights matches. In Table view, ⌘F focuses this box instead of opening the find bar.
   - A **filter box per column**: `abc` contains · `=abc` equals · `>10` / `<10` compare (numbers numerically, text naturally) · `=` is empty (missing, null, "", [] or {}) · `!=` not empty. The syntax is in each box's tooltip.
   - Click a header to sort (ascending, descending, off). Missing and null sort last.
-  - The count shows "665 of 30,000" while filtering. **Copy rows** copies the filtered, sorted rows as JSON, values kept exactly.
+  - The count shows "665 of 30,000" while filtering.
+  - **Export** menu (acts on the filtered, sorted rows; `#` isn't exported):
+    - **Save as CSV…**: native save dialog (a small Rust command, `save_text_file`, using `tauri-plugin-dialog`; only the chosen path is written). UTF-8 with a BOM so Excel reads accents. In a browser it's a download.
+    - **Copy as CSV** (RFC 4180: commas, CRLF, quotes doubled), **Copy for spreadsheets** (tab-separated, pastes straight into cells), **Copy as JSON** (values exactly as written).
+    - Numbers are exported exactly as written; nested values as full compact JSON; null and missing are empty.
+    - Text starting with `=`, `+`, `-` or `@` gets a leading `'` (the usual guard against spreadsheet formula injection; spreadsheets hide it).
   - Rows are virtualized (32 px rows), so 30,000 rows stay smooth (each search/filter/sort step ≈ 50–70 ms).
 - Status bar: valid/invalid, size (bytes), and top-level type and count ("Object · 12 keys").
 
@@ -47,7 +52,7 @@ One output pane with a view switch: **Formatted · Tree · Table**.
 
 ## Views / layout
 
-- Header action: **Sort keys** toggle (affects every view). **Indent** (2 · 4 · Tab · Minify) sits in the Output pane header and shows only in the Formatted view; tabs are drawn as faint arrows so Tab and 4 spaces look different. No primary button: output updates live (debounced ~150 ms). Input pane: Clear. Tree: Expand all / Collapse all.
+- Header action: **Sort keys** toggle (affects every view). **Indent** (2 · 4 · Tab · Minify) sits in the Output pane header and shows only in the Formatted view; tabs are drawn as faint arrows so Tab and 4 spaces look different. No primary button: output updates live (debounced ~150 ms). Input pane: Clear and **Hide input** (the output then takes the full width; **Show input** sits next to the Output title; persisted, and never hidden while the input is empty). Tree: Expand all / Collapse all.
 - `SplitPane`: **Input** on the left; **Output** on the right with the view switch in its pane header plus a copy button. Stacks under 960 px.
 - Errors: an inline banner under the input ("Expected , or }. Is a comma missing? (line 4, column 17)"); the error line is tinted and the character underlined (`errorMarker` in `src/ui`). The output keeps the last valid result, dimmed, labelled "Last valid JSON".
 - Dropping files needs `dragDropEnabled: false` on the Tauri window (otherwise Tauri swallows HTML5 drops).

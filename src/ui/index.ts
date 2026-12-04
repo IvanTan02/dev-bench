@@ -10,6 +10,7 @@ export { ErrorBanner } from './ErrorBanner';
 export { Field, inputClass } from './Field';
 export { EmptyState, Pane, PaneBody, PaneHeader, SplitPane, StatusBar, Workspace } from './Layout';
 export { SearchSelect, matchesQuery, type SearchOption } from './SearchSelect';
+export { Menu, type MenuItem } from './Menu';
 export { Segmented } from './Segmented';
 export { Toggle } from './Toggle';
 export { ToolActions } from './ToolActions';

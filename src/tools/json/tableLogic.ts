@@ -264,3 +264,71 @@ export function ancestors(path: string): string[] {
   }
   return out;
 }
+
+// ---------- Export ----------
+
+export type ExportFormat = 'csv' | 'tsv';
+
+/** A cell's full value for export (no preview truncation). Missing and null are empty. */
+function exportValue(item: JsonNode, column: string): { text: string; isString: boolean } {
+  let node: JsonNode | undefined;
+  if (column === VALUE_COLUMN) node = item.kind === 'object' ? undefined : item;
+  else if (item.kind === 'object') node = item.entries.findLast((e) => e.key === column)?.value;
+  if (!node || node.kind === 'null') return { text: '', isString: false };
+  switch (node.kind) {
+    case 'string':
+      return { text: JSON.parse(node.raw) as string, isString: true };
+    case 'number':
+      return { text: node.raw, isString: false };
+    case 'boolean':
+      return { text: node.value ? 'true' : 'false', isString: false };
+    default:
+      return { text: formatJson(node, 'minify'), isString: false };
+  }
+}
+
+/**
+ * Text that a spreadsheet would run as a formula (= + - @, or a leading tab / CR) gets a leading
+ * apostrophe, the usual guard against CSV formula injection. Spreadsheets hide the apostrophe.
+ */
+const FORMULA_START = /^[=+\-@\t\r]/;
+
+function field(text: string, delimiter: string): string {
+  const needsQuotes =
+    text.includes(delimiter) ||
+    text.includes('"') ||
+    text.includes('\n') ||
+    text.includes('\r') ||
+    text !== text.trim();
+  return needsQuotes ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+/**
+ * The rows as CSV (RFC 4180: commas, CRLF) or TSV (tabs, LF; pastes straight into a spreadsheet).
+ * Columns as shown, without the # index. Numbers are written exactly as in the input.
+ */
+export function toDelimited(table: Table, rows: readonly TableRow[], format: ExportFormat): string {
+  const delimiter = format === 'csv' ? ',' : '\t';
+  const newline = format === 'csv' ? '\r\n' : '\n';
+  const columns = table.columns.filter((c) => c !== INDEX_COLUMN);
+  const lines = [columns.map((c) => field(c, delimiter)).join(delimiter)];
+  for (const r of rows) {
+    lines.push(
+      columns
+        .map((c) => {
+          const { text, isString } = exportValue(r.node, c);
+          return field(isString && FORMULA_START.test(text) ? `'${text}` : text, delimiter);
+        })
+        .join(delimiter),
+    );
+  }
+  return lines.join(newline) + newline;
+}
+
+/** A file name for the export, from the array's path: $.data.users → users.csv */
+export function exportFileName(path: string, format: ExportFormat): string {
+  const segs = parsePath(path) ?? [];
+  const last = [...segs].reverse().find((s): s is string => typeof s === 'string');
+  const base = (last ?? 'rows').replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '') || 'rows';
+  return `${base}.${format}`;
+}

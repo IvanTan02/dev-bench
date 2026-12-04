@@ -1,7 +1,13 @@
 import { useMemo, useState, type DragEvent } from 'react';
 import { json } from '@codemirror/lang-json';
 import { EditorView, highlightWhitespace } from '@codemirror/view';
-import { ChevronsDownUp, ChevronsUpDown, TriangleAlert } from 'lucide-react';
+import {
+  ChevronsDownUp,
+  ChevronsUpDown,
+  PanelLeftClose,
+  PanelLeftOpen,
+  TriangleAlert,
+} from 'lucide-react';
 import { usePersistentState } from '@/lib/usePersistentState';
 import {
   Button,
@@ -76,6 +82,8 @@ export function Tool() {
   const [view, setView] = usePersistentState<View>(TOOL_ID, 'view', 'formatted');
   const [expansion, setExpansion] = useState<Expansion>(DEFAULT_EXPANSION);
   const [dragging, setDragging] = useState(false);
+  // Hide the input to give the output (e.g. a wide table) the whole workspace.
+  const [inputHiddenPref, setInputHidden] = usePersistentState(TOOL_ID, 'inputHidden', false);
   const [reveal, setReveal] = useState<{ path: string } | undefined>();
   const [tablePath, setTablePath] = useState<string | null>(null);
 
@@ -91,6 +99,8 @@ export function Tool() {
   const [lastGood, setLastGood] = useState<Analysis | null>(null);
   if (result?.ok && result.value !== lastGood) setLastGood(result.value);
   const shown = result?.ok ? result.value : input.trim() ? lastGood : null;
+  // Never hide the only place you can paste into.
+  const inputHidden = inputHiddenPref && input.trim() !== '';
 
   // Table view: the array chosen in the picker or the tree, else the root array, else the first one.
   const root = shown?.root;
@@ -149,8 +159,10 @@ export function Tool() {
       </ToolActions>
       <Workspace>
         <SplitPane
+          single={inputHidden}
           left={
             <Pane
+              hidden={inputHidden}
               // Drop a .json file anywhere on the input pane.
               className={cx(dragging && 'bg-accent-subtle')}
               onDragOver={(e) => {
@@ -164,9 +176,16 @@ export function Tool() {
                 title="Input"
                 actions={
                   input && (
-                    <Button variant="ghost" size="sm" onClick={() => setInput('')}>
-                      Clear
-                    </Button>
+                    <>
+                      <Button variant="ghost" size="sm" onClick={() => setInput('')}>
+                        Clear
+                      </Button>
+                      <IconButton
+                        icon={PanelLeftClose}
+                        label="Hide input"
+                        onClick={() => setInputHidden(true)}
+                      />
+                    </>
                   )
                 }
               />
@@ -206,7 +225,20 @@ export function Tool() {
           right={
             <Pane>
               <PaneHeader
-                title="Output"
+                title={
+                  inputHidden ? (
+                    <span className="-ml-2 flex items-center gap-1">
+                      <IconButton
+                        icon={PanelLeftOpen}
+                        label="Show input"
+                        onClick={() => setInputHidden(false)}
+                      />
+                      Output
+                    </span>
+                  ) : (
+                    'Output'
+                  )
+                }
                 sub={error && shown ? 'Last valid JSON' : undefined}
                 actions={
                   <>
