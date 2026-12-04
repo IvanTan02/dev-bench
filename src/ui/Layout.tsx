@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { cx } from './cx';
 
 /** The single surface a tool works in, split by hairlines (no card per pane). */
@@ -33,8 +33,12 @@ export function SplitPane({
   );
 }
 
-export function Pane({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cx('flex min-h-0 min-w-0 flex-col', className)}>{children}</section>;
+export function Pane({ children, className, ...rest }: ComponentProps<'section'>) {
+  return (
+    <section className={cx('flex min-h-0 min-w-0 flex-col', className)} {...rest}>
+      {children}
+    </section>
+  );
 }
 
 export function PaneHeader({
