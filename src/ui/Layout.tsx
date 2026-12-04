@@ -19,14 +19,17 @@ export function Workspace({ children, className }: { children: ReactNode; classN
 export function SplitPane({
   left,
   right,
+  single = false,
   className,
 }: {
   left: ReactNode;
   right: ReactNode;
+  /** Right pane takes the full width (hide the left one with the `hidden` attribute). */
+  single?: boolean;
   className?: string;
 }) {
   return (
-    <div className={cx('split min-h-0 flex-1', className)}>
+    <div className={cx('split min-h-0 flex-1', single && 'split-single', className)}>
       {left}
       {right}
     </div>

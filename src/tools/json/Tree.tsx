@@ -10,10 +10,12 @@ import {
 import { ChevronRight } from 'lucide-react';
 import { copyText } from '@/lib/copy';
 import { cx, useFindTargets, type FindTarget } from '@/ui';
+import { parsePath } from './tableLogic';
 import {
   childCount,
   findInRows,
   isContainer,
+  keySegment,
   preview,
   visibleRows,
   type JsonNode,
@@ -52,14 +54,21 @@ export function Tree({
   sortKeys,
   expansion,
   onExpansion,
+  reveal,
+  onSelect,
 }: {
   root: JsonNode;
   sortKeys: boolean;
   expansion: Expansion;
   onExpansion: (next: Expansion) => void;
+  /** Select and scroll to this path (its ancestors must already be open). New object = new request. */
+  reveal?: { path: string };
+  /** Called when the selected row changes (click or keyboard). */
+  onSelect?: (path: string, node: JsonNode) => void;
 }) {
   const [limits, setLimits] = useState<ReadonlyMap<string, number>>(new Map());
-  const [active, setActive] = useState(0);
+  const [active, setActiveState] = useState(0);
+  const [scrollTo, setScrollTo] = useState<{ row: number } | null>(null);
   const [find, setFind] = useState<{ matches: RowMatch[]; current: number; len: number } | null>(
     null,
   );
@@ -79,6 +88,41 @@ export function Tree({
     [root, expansion, sortKeys, limits],
   );
   const at = Math.min(active, rows.length - 1);
+
+  const setActive = (i: number) => {
+    setActiveState(i);
+    const r = rows[i];
+    if (r && !r.more) onSelect?.(r.path, r.node);
+  };
+
+  // Reveal requests (from the table's nested cells). Adjusted during render; may take two passes
+  // when the target sits past a container's "Show more" limit.
+  // Starts unset so a request made just before the tree opens is still honoured.
+  const [revealSeen, setRevealSeen] = useState<typeof reveal>(undefined);
+  const [pending, setPending] = useState<string | null>(null);
+  if (reveal !== revealSeen) {
+    setRevealSeen(reveal);
+    if (reveal) {
+      setPending(reveal.path);
+      const segs = parsePath(reveal.path) ?? [];
+      let p = '$';
+      const need = new Map(limits);
+      for (const seg of segs) {
+        if (typeof seg === 'number' && seg >= (need.get(p) ?? PAGE)) need.set(p, seg + PAGE);
+        p += typeof seg === 'number' ? `[${seg}]` : keySegment(seg);
+      }
+      if (need.size !== limits.size || [...need].some(([k, v]) => limits.get(k) !== v))
+        setLimits(need);
+    }
+  }
+  if (pending) {
+    const idx = rows.findIndex((r) => r.path === pending);
+    if (idx >= 0) {
+      setPending(null);
+      setActiveState(idx);
+      setScrollTo({ row: idx });
+    }
+  }
 
   // Find (⌘F) searches the rows that are showing; the target reads the latest rows through a ref.
   const rowsRef = useRef(rows);
@@ -127,6 +171,14 @@ export function Tree({
     };
   });
   useFindTargets([target]);
+
+  useEffect(() => {
+    const el = scroller.current;
+    if (!scrollTo || !el) return;
+    // Centre the revealed row so its children and context are visible.
+    el.scrollTop = Math.max(0, scrollTo.row * ROW_H - el.clientHeight / 2);
+    el.focus();
+  }, [scrollTo]);
 
   useEffect(() => {
     const el = scroller.current;

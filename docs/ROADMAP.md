@@ -28,6 +28,7 @@
 | 2026-12-04 | TypeScript pinned to ~6.0 | `typescript-eslint` doesn't support TS 7 yet |
 | 2026-12-04 | JSON tool uses its own parser, not `JSON.parse` | Keeps 64-bit numbers and escapes exact; positioned errors on WebKit; no stack overflow on deep nesting |
 | 2026-12-04 | JSON shipped in two PRs: core, then table view | Table view is as large as the rest of the tool |
+| 2026-12-04 | `tauri-plugin-dialog` + one Rust command (`save_text_file`) for saving files | WKWebView can't save downloads; no fs plugin needed, and only the path the user picks is written |
 
 ---
 
@@ -61,14 +62,16 @@
 - [x] Validate with line + column and highlighted error position
 - [x] Sort keys
 - [x] Collapsible tree; click a node to copy its path (`$.users[3].email`)
-- [ ] **Table view** for arrays (root or node selected in tree):
-  - [ ] Columns = union of object keys; nested values shown compactly, click to open in tree
-  - [ ] Global search with highlighted matches
-  - [ ] Per-column filters: contains / equals / > / < / is empty
-  - [ ] Click header to sort
-  - [ ] "Showing N of M rows" count
-  - [ ] Row virtualization (10k+ rows stay smooth)
-  - [ ] Copy filtered rows as JSON
+- [x] **Table view** for arrays (root or node selected in tree):
+  - [x] Columns = union of object keys; nested values shown compactly, click to open in tree
+  - [x] Global search with highlighted matches
+  - [x] Per-column filters: contains / equals / > / < / is empty
+  - [x] Click header to sort
+  - [x] "Showing N of M rows" count
+  - [x] Row virtualization (10k+ rows stay smooth)
+  - [x] Copy filtered rows as JSON
+  - [x] Export filtered rows: save as CSV, copy as CSV / tab-separated / JSON
+- [x] Hide the input to give the output the full width
 - [x] 5 MB input without freezing the UI
 
 ### JWT inspector (`jwt`)

@@ -223,6 +223,15 @@
   .split > * + * {
     border-left: 1px solid var(--border);
   }
+  .split.split-single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .split > [hidden] {
+    display: none;
+  }
+  .split > [hidden] + * {
+    border-left: 0;
+  }
   @container tool (max-width: 960px) {
     /* Stacked panes keep their content height (min 240 px) and the workspace scrolls,
        instead of squeezing into the window and overlapping. */

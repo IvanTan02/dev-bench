@@ -1,7 +1,13 @@
 import { useMemo, useState, type DragEvent } from 'react';
 import { json } from '@codemirror/lang-json';
 import { EditorView, highlightWhitespace } from '@codemirror/view';
-import { ChevronsDownUp, ChevronsUpDown, TriangleAlert } from 'lucide-react';
+import {
+  ChevronsDownUp,
+  ChevronsUpDown,
+  PanelLeftClose,
+  PanelLeftOpen,
+  TriangleAlert,
+} from 'lucide-react';
 import { usePersistentState } from '@/lib/usePersistentState';
 import {
   Button,
@@ -23,6 +29,8 @@ import {
   syntaxColors,
 } from '@/ui';
 import { formatBytes, type Analysis, type Indent } from './logic';
+import { NoTable, Table } from './Table';
+import { ancestors, buildTable, findArrays, nodeAt } from './tableLogic';
 import { DEFAULT_EXPANSION, Tree, type Expansion } from './Tree';
 import { useAnalysis } from './useAnalysis';
 
@@ -40,7 +48,7 @@ const SAMPLE = `{
   "price": 0.00
 }`;
 
-type View = 'formatted' | 'tree';
+type View = 'formatted' | 'tree' | 'table';
 const INDENT_OPTIONS = [
   { value: '2', label: '2' },
   { value: '4', label: '4' },
@@ -50,6 +58,7 @@ const INDENT_OPTIONS = [
 const VIEW_OPTIONS = [
   { value: 'formatted', label: 'Formatted' },
   { value: 'tree', label: 'Tree' },
+  { value: 'table', label: 'Table' },
 ] as const;
 
 const jsonLang = json();
@@ -73,6 +82,10 @@ export function Tool() {
   const [view, setView] = usePersistentState<View>(TOOL_ID, 'view', 'formatted');
   const [expansion, setExpansion] = useState<Expansion>(DEFAULT_EXPANSION);
   const [dragging, setDragging] = useState(false);
+  // Hide the input to give the output (e.g. a wide table) the whole workspace.
+  const [inputHiddenPref, setInputHidden] = usePersistentState(TOOL_ID, 'inputHidden', false);
+  const [reveal, setReveal] = useState<{ path: string } | undefined>();
+  const [tablePath, setTablePath] = useState<string | null>(null);
 
   const setInput = (text: string) => {
     setInputState(text);
@@ -86,6 +99,28 @@ export function Tool() {
   const [lastGood, setLastGood] = useState<Analysis | null>(null);
   if (result?.ok && result.value !== lastGood) setLastGood(result.value);
   const shown = result?.ok ? result.value : input.trim() ? lastGood : null;
+  // Never hide the only place you can paste into.
+  const inputHidden = inputHiddenPref && input.trim() !== '';
+
+  // Table view: the array chosen in the picker or the tree, else the root array, else the first one.
+  const root = shown?.root;
+  const arrays = useMemo(() => (root ? findArrays(root) : []), [root]);
+  const picked = root && tablePath ? nodeAt(root, tablePath) : null;
+  const sourcePath =
+    picked?.kind === 'array' ? tablePath : root?.kind === 'array' ? '$' : (arrays[0]?.path ?? null);
+  const source = root && sourcePath ? nodeAt(root, sourcePath) : null;
+  const table = useMemo(
+    () => (source?.kind === 'array' && sourcePath ? buildTable(source, sourcePath) : null),
+    [source, sourcePath],
+  );
+
+  const openInTree = (path: string) => {
+    const overrides = new Map(expansion.overrides);
+    for (const p of [...ancestors(path), path]) overrides.set(p, true);
+    setExpansion({ ...expansion, overrides });
+    setReveal({ path });
+    setView('tree');
+  };
 
   const errLine = error?.line;
   const errColumn = error?.column ?? 1;
@@ -124,8 +159,10 @@ export function Tool() {
       </ToolActions>
       <Workspace>
         <SplitPane
+          single={inputHidden}
           left={
             <Pane
+              hidden={inputHidden}
               // Drop a .json file anywhere on the input pane.
               className={cx(dragging && 'bg-accent-subtle')}
               onDragOver={(e) => {
@@ -139,9 +176,16 @@ export function Tool() {
                 title="Input"
                 actions={
                   input && (
-                    <Button variant="ghost" size="sm" onClick={() => setInput('')}>
-                      Clear
-                    </Button>
+                    <>
+                      <Button variant="ghost" size="sm" onClick={() => setInput('')}>
+                        Clear
+                      </Button>
+                      <IconButton
+                        icon={PanelLeftClose}
+                        label="Hide input"
+                        onClick={() => setInputHidden(true)}
+                      />
+                    </>
                   )
                 }
               />
@@ -181,7 +225,20 @@ export function Tool() {
           right={
             <Pane>
               <PaneHeader
-                title="Output"
+                title={
+                  inputHidden ? (
+                    <span className="-ml-2 flex items-center gap-1">
+                      <IconButton
+                        icon={PanelLeftOpen}
+                        label="Show input"
+                        onClick={() => setInputHidden(false)}
+                      />
+                      Output
+                    </span>
+                  ) : (
+                    'Output'
+                  )
+                }
                 sub={error && shown ? 'Last valid JSON' : undefined}
                 actions={
                   <>
@@ -218,9 +275,14 @@ export function Tool() {
                       label="Output view"
                       value={view}
                       options={VIEW_OPTIONS}
-                      onChange={setView}
+                      onChange={(v) => {
+                        setReveal(undefined);
+                        setView(v);
+                      }}
                     />
-                    <CopyButton text={() => shown?.output ?? ''} label="Copy formatted JSON" />
+                    {view !== 'table' && (
+                      <CopyButton text={() => shown?.output ?? ''} label="Copy formatted JSON" />
+                    )}
                   </>
                 }
               />
@@ -248,12 +310,29 @@ export function Tool() {
                       lineNumbers
                       extensions={outputExtensions}
                     />
+                  ) : view === 'table' ? (
+                    table && sourcePath ? (
+                      <Table
+                        key={sourcePath}
+                        table={table}
+                        path={sourcePath}
+                        arrays={arrays}
+                        onPath={setTablePath}
+                        onOpen={openInTree}
+                      />
+                    ) : (
+                      <NoTable />
+                    )
                   ) : (
                     <Tree
                       root={shown.root}
                       sortKeys={sortKeys}
                       expansion={expansion}
                       onExpansion={setExpansion}
+                      reveal={reveal}
+                      onSelect={(path, node) => {
+                        if (node.kind === 'array') setTablePath(path);
+                      }}
                     />
                   )}
                 </div>

@@ -1,10 +1,23 @@
-import { createContext, useContext, useEffect, useSyncExternalStore } from 'react';
+import { createContext, useContext, useEffect, useRef, useSyncExternalStore } from 'react';
 import type { FindTarget } from './types';
 
 export class FindRegistry {
   private targets: FindTarget[] = [];
   private listeners = new Set<() => void>();
   private version = 0;
+  private override: (() => void) | null = null;
+
+  /** Lets a tool handle ⌘F itself (e.g. focus its own search box). Returns an undo. */
+  setOverride(fn: () => void) {
+    this.override = fn;
+    return () => {
+      if (this.override === fn) this.override = null;
+    };
+  }
+  /** The tool's ⌘F handler, if it has one right now. */
+  getOverride() {
+    return this.override;
+  }
 
   add(t: FindTarget) {
     this.targets = [...this.targets, t];
@@ -51,4 +64,20 @@ export function useFindTargets(targets: Array<FindTarget | null | undefined>) {
 /** Re-renders when targets are added, removed or change content. */
 export function useFindVersion(registry: FindRegistry) {
   return useSyncExternalStore(registry.subscribe, registry.getVersion);
+}
+
+/**
+ * While `active`, ⌘F (and "Find in tool") calls `onFind` instead of opening the find bar.
+ * For views with their own search box, like the JSON table.
+ */
+export function useFindOverride(active: boolean, onFind: () => void) {
+  const registry = useContext(FindContext);
+  const latest = useRef(onFind);
+  useEffect(() => {
+    latest.current = onFind;
+  });
+  useEffect(() => {
+    if (!registry || !active) return;
+    return registry.setOverride(() => latest.current());
+  }, [registry, active]);
 }
