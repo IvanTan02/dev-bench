@@ -51,9 +51,6 @@ import {
 import { tokenColors } from './tokenColors';
 
 const TOOL_ID = 'jwt';
-const SAMPLE =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDEiLCJuYW1lIjoiQXZhIENoZW4iLCJyb2xlIjoiYWRtaW4iLCJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJpYXQiOjE3NjQ1NDcyMDAsIm5iZiI6MTc2NDU0NzIwMCwiZXhwIjoxOTI0OTkyMDAwfQ.Vj6u2NMWrA2_dqh4khMXsniTKRB5MuRQcJx4FiCLsUs';
-const SAMPLE_SECRET = 'devbench-sample-secret-0123456789';
 /** Larger tokens aren't saved for next launch. */
 const PERSIST_LIMIT = 256 * 1024;
 /** Above this, the input isn't colour-coded (keeps typing smooth). */
@@ -115,7 +112,7 @@ function SignatureText({ text }: { text: string }) {
 
 // UI only: decoding, dates and verification live in logic.ts.
 export function Tool() {
-  const [saved, setSaved] = usePersistentState(TOOL_ID, 'token', SAMPLE);
+  const [saved, setSaved] = usePersistentState(TOOL_ID, 'token', '');
   const [input, setInputState] = useState(saved);
   const [encoding, setEncoding] = usePersistentState<'utf8' | 'base64'>(
     TOOL_ID,
@@ -249,40 +246,23 @@ export function Tool() {
           <span className="selectable">{info.error}</span>
         </p>
       ) : family === 'HS' ? (
-        <div className="grid gap-1.5">
-          <div className="relative">
-            <input
-              aria-label="Secret"
-              type={showSecret ? 'text' : 'password'}
-              value={secret}
-              onChange={(e) => setSecret(e.target.value)}
-              placeholder="Shared secret"
-              spellCheck={false}
-              autoComplete="off"
-              className={cx(inputClass, 'pr-10 font-mono')}
-            />
-            <IconButton
-              icon={showSecret ? EyeOff : Eye}
-              label={showSecret ? 'Hide secret' : 'Show secret'}
-              onClick={() => setShowSecret(!showSecret)}
-              className="absolute top-0 right-0"
-            />
-          </div>
-          {!secret && decoded.token === SAMPLE && (
-            <p className="m-0 text-[12px] text-muted">
-              This is the sample token.{' '}
-              <button
-                type="button"
-                className="text-accent-text underline-offset-2 hover:underline"
-                onClick={() => {
-                  setEncoding('utf8');
-                  setSecret(SAMPLE_SECRET);
-                }}
-              >
-                Use the sample secret
-              </button>
-            </p>
-          )}
+        <div className="relative">
+          <input
+            aria-label="Secret"
+            type={showSecret ? 'text' : 'password'}
+            value={secret}
+            onChange={(e) => setSecret(e.target.value)}
+            placeholder="Shared secret"
+            spellCheck={false}
+            autoComplete="off"
+            className={cx(inputClass, 'pr-10 font-mono')}
+          />
+          <IconButton
+            icon={showSecret ? EyeOff : Eye}
+            label={showSecret ? 'Hide secret' : 'Show secret'}
+            onClick={() => setShowSecret(!showSecret)}
+            className="absolute top-0 right-0"
+          />
         </div>
       ) : (
         <div className="h-32 overflow-hidden rounded-control border border-border-input focus-within:border-accent focus-within:shadow-[0_0_0_3px_var(--ring-soft)]">
@@ -408,13 +388,6 @@ export function Tool() {
                   {error
                     ? 'Fix the token on the left to see its contents.'
                     : 'Paste a JWT on the left to decode it.'}
-                  {!input.trim() && (
-                    <div className="mt-3">
-                      <Button size="sm" onClick={() => setInput(SAMPLE)}>
-                        Load sample
-                      </Button>
-                    </div>
-                  )}
                 </EmptyState>
               </Pane>
             ) : (

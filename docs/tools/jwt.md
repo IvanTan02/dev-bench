@@ -54,7 +54,7 @@ Read what's inside a JSON Web Token from a log, header or bug report, see whethe
 
 | Input | Expected |
 |---|---|
-| Empty | Empty state with **Load sample**, no error |
+| Empty | Empty state ("Paste a JWT on the left to decode it."), no error. There is no built-in sample token: secret scanners flag JWT-shaped literals |
 | 2 parts | "A JWT has 3 parts separated by dots (header.payload.signature). This one has 2. …" |
 | 5 parts | "This is an encrypted token (JWE, 5 parts). Only signed tokens (JWS, 3 parts) can be decoded without the private key." |
 | Bad character | "The payload isn't Base64URL: "!" isn't allowed. …" with the line and column marked in the editor |
