@@ -61,14 +61,14 @@
 - [x] Validate with line + column and highlighted error position
 - [x] Sort keys
 - [x] Collapsible tree; click a node to copy its path (`$.users[3].email`)
-- [ ] **Table view** for arrays (root or node selected in tree):
-  - [ ] Columns = union of object keys; nested values shown compactly, click to open in tree
-  - [ ] Global search with highlighted matches
-  - [ ] Per-column filters: contains / equals / > / < / is empty
-  - [ ] Click header to sort
-  - [ ] "Showing N of M rows" count
-  - [ ] Row virtualization (10k+ rows stay smooth)
-  - [ ] Copy filtered rows as JSON
+- [x] **Table view** for arrays (root or node selected in tree):
+  - [x] Columns = union of object keys; nested values shown compactly, click to open in tree
+  - [x] Global search with highlighted matches
+  - [x] Per-column filters: contains / equals / > / < / is empty
+  - [x] Click header to sort
+  - [x] "Showing N of M rows" count
+  - [x] Row virtualization (10k+ rows stay smooth)
+  - [x] Copy filtered rows as JSON
 - [x] 5 MB input without freezing the UI
 
 ### JWT inspector (`jwt`)

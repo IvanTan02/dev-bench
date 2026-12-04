@@ -22,10 +22,14 @@ One output pane with a view switch: **Formatted · Tree · Table**.
 
 - **Formatted:** the JSON re-indented (or minified), read-only editor, copyable. ⌘⇧C copies it.
 - **Tree:** collapsible nodes with type-coloured values and child counts (`{3}`, `[120]`). Clicking a node copies its path (`$.users[3].email`), with a toast. Expand all / Collapse all.
-- **Table** (PR B): shown when the root, or the node selected in the tree, is an array.
-  - Columns are the union of the objects' keys. Nested values show as compact JSON; clicking one opens it in the tree.
-  - Global search highlights matches; per-column filters (contains / equals / > / < / is empty); click a header to sort.
-  - "Showing N of M rows" count. Rows are virtualized so 10k+ rows stay smooth. Copy filtered rows as JSON.
+- **Table** (PR B): rows from an array. The array is chosen in the **Rows from** picker (every array in the document, shallowest first), by selecting an array in the Tree, or defaults to the root array or the first one found.
+  - Columns are an index (`#`) plus the union of the objects' keys in first-seen order; non-object items go in a `(value)` column. Missing keys are blank; `null` is shown in italics.
+  - Nested objects/arrays show as compact JSON; clicking one opens the Tree there (ancestors opened, row selected and centred).
+  - **Search rows** matches every column and highlights matches. In Table view, ⌘F focuses this box instead of opening the find bar.
+  - A **filter box per column**: `abc` contains · `=abc` equals · `>10` / `<10` compare (numbers numerically, text naturally) · `=` is empty (missing, null, "", [] or {}) · `!=` not empty. The syntax is in each box's tooltip.
+  - Click a header to sort (ascending, descending, off). Missing and null sort last.
+  - The count shows "665 of 30,000" while filtering. **Copy rows** copies the filtered, sorted rows as JSON, values kept exactly.
+  - Rows are virtualized (32 px rows), so 30,000 rows stay smooth (each search/filter/sort step ≈ 50–70 ms).
 - Status bar: valid/invalid, size (bytes), and top-level type and count ("Object · 12 keys").
 
 ## Options
@@ -92,8 +96,8 @@ One output pane with a view switch: **Formatted · Tree · Table**.
 - [x] 5 MB input without freezing (Web Worker)
 
 **PR B**
-- [ ] Table view with search, per-column filters, sort, count, virtualization, copy rows
-- [ ] Meets the definition of done in `CLAUDE.md`
+- [x] Table view with search, per-column filters, sort, count, virtualization, copy rows
+- [x] Meets the definition of done in `CLAUDE.md`
 
 ## Out of scope (v0.1)
 

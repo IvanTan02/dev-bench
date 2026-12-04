@@ -14,5 +14,5 @@ export { Segmented } from './Segmented';
 export { Toggle } from './Toggle';
 export { ToolActions } from './ToolActions';
 export { ValueGrid, type ValueItem } from './ValueGrid';
-export { createDomFindTarget, useFindTargets, type FindTarget } from './find';
+export { createDomFindTarget, useFindOverride, useFindTargets, type FindTarget } from './find';
 export { cx } from './cx';

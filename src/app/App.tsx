@@ -52,7 +52,12 @@ export function App() {
     setFindOpen(false);
   }
 
-  const openFind = () => (findOpen ? findBar.current?.focus() : setFindOpen(true));
+  const openFind = () => {
+    const override = registry.getOverride();
+    if (override) return override();
+    if (findOpen) findBar.current?.focus();
+    else setFindOpen(true);
+  };
 
   useShortcuts({
     palette: () => setPaletteOpen((o) => !o),
