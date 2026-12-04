@@ -43,7 +43,7 @@ One output pane with a view switch: **Formatted · Tree · Table**.
 
 ## Views / layout
 
-- Header actions: **Indent** segmented control, **Sort keys** toggle. No primary button: output updates live (debounced ~150 ms). Input pane: Clear. Tree: Expand all / Collapse all.
+- Header action: **Sort keys** toggle (affects every view). **Indent** (2 · 4 · Tab · Minify) sits in the Output pane header and shows only in the Formatted view; tabs are drawn as faint arrows so Tab and 4 spaces look different. No primary button: output updates live (debounced ~150 ms). Input pane: Clear. Tree: Expand all / Collapse all.
 - `SplitPane`: **Input** on the left; **Output** on the right with the view switch in its pane header plus a copy button. Stacks under 960 px.
 - Errors: an inline banner under the input ("Expected , or }. Is a comma missing? (line 4, column 17)"); the error line is tinted and the character underlined (`errorMarker` in `src/ui`). The output keeps the last valid result, dimmed, labelled "Last valid JSON".
 - Dropping files needs `dragDropEnabled: false` on the Tauri window (otherwise Tauri swallows HTML5 drops).

@@ -1,5 +1,6 @@
 import { useMemo, useState, type DragEvent } from 'react';
 import { json } from '@codemirror/lang-json';
+import { EditorView, highlightWhitespace } from '@codemirror/view';
 import { ChevronsDownUp, ChevronsUpDown, TriangleAlert } from 'lucide-react';
 import { usePersistentState } from '@/lib/usePersistentState';
 import {
@@ -41,10 +42,10 @@ const SAMPLE = `{
 
 type View = 'formatted' | 'tree';
 const INDENT_OPTIONS = [
-  { value: '2', label: '2 spaces' },
-  { value: '4', label: '4 spaces' },
+  { value: '2', label: '2' },
+  { value: '4', label: '4' },
   { value: 'tab', label: 'Tab' },
-  { value: 'minify', label: 'Minified' },
+  { value: 'minify', label: 'Minify' },
 ] as const;
 const VIEW_OPTIONS = [
   { value: 'formatted', label: 'Formatted' },
@@ -52,6 +53,14 @@ const VIEW_OPTIONS = [
 ] as const;
 
 const jsonLang = json();
+// Show tab characters as faint arrows (spaces stay plain), so Tab and 4 spaces look different.
+const showTabs = [
+  highlightWhitespace(),
+  EditorView.theme({
+    '.cm-highlightSpace': { backgroundImage: 'none' },
+    '.cm-highlightTab': { opacity: '0.3' },
+  }),
+];
 /** Above this, syntax colouring is skipped: CodeMirror's parser would block the UI in ~100 ms slices. */
 const HIGHLIGHT_LIMIT = 1024 * 1024;
 
@@ -88,7 +97,10 @@ export function Tool() {
     ],
     [highlight, errLine, errColumn],
   );
-  const outputExtensions = useMemo(() => (highlight ? [jsonLang, syntaxColors] : []), [highlight]);
+  const outputExtensions = useMemo(
+    () => [showTabs, ...(highlight ? [jsonLang, syntaxColors] : [])],
+    [highlight],
+  );
 
   const onDrop = (e: DragEvent) => {
     e.preventDefault();
@@ -108,7 +120,6 @@ export function Tool() {
   return (
     <>
       <ToolActions>
-        <Segmented label="Indent" value={indent} options={INDENT_OPTIONS} onChange={setIndent} />
         <Toggle label="Sort keys" checked={sortKeys} onChange={setSortKeys} />
       </ToolActions>
       <Workspace>
@@ -174,6 +185,20 @@ export function Tool() {
                 sub={error && shown ? 'Last valid JSON' : undefined}
                 actions={
                   <>
+                    {view === 'formatted' && (
+                      <span className="mr-1 flex items-center gap-2">
+                        <span className="text-[12px] text-muted" aria-hidden>
+                          Indent
+                        </span>
+                        <Segmented
+                          size="sm"
+                          label="Indent"
+                          value={indent}
+                          options={INDENT_OPTIONS}
+                          onChange={setIndent}
+                        />
+                      </span>
+                    )}
                     {view === 'tree' && shown && (
                       <>
                         <IconButton
