@@ -2,7 +2,7 @@
 
 > Fast, private, offline developer utilities in one keyboard-driven Mac app — built so adding a tool is cheap.
 
-**Current phase:** Phase 0 — Scaffold
+**Current phase:** Phase 1 — v0.1 tools
 **Next release:** v0.1 (Phases 0–3)
 
 ---
@@ -23,24 +23,27 @@
 | 2026-12-03 | SQL tool taken back out of v0.1 | Prototype output wasn't good enough; needs a design rethink before it's scheduled. Draft kept in `design/archive/sql-tool-draft.js` |
 | 2026-12-03 | Text diff and Cron explainer pulled into v0.1 from v0.2; Cron gets a builder view | User priority |
 | 2026-12-03 | Find lives on ⌘F only (no toolbar search button) | Keeps the toolbar clean |
+| 2026-12-04 | CSP `connect-src` = Tauri IPC only (`ipc: http://ipc.localhost`), not `'none'` | Tauri 2's `invoke()` needs it; still no network host |
+| 2026-12-04 | Lucide icons and bundled Inter / Geist fonts (supersedes Tabler + SF Pro) | Matches `design-system/MASTER.md` |
+| 2026-12-04 | TypeScript pinned to ~6.0 | `typescript-eslint` doesn't support TS 7 yet |
 
 ---
 
 ## Phase 0 — Scaffold
 
-- [ ] Tauri 2 + Vite + React + TypeScript (`strict`) project
-- [ ] Tailwind wired to CSS-variable design tokens (light + dark)
-- [ ] Vitest, ESLint, Prettier, `typecheck` script
-- [ ] `src/tools/registry.ts` with `import.meta.glob` auto-discovery + `ToolManifest` / `Result<T>` types
-- [ ] App shell: titlebar, sidebar (categories, filter, pinned), routing `/tool/:id`
-- [ ] ⌘K command palette (`cmdk`)
-- [ ] App-wide find bar (⌘F) + `useFindTargets` hook
-- [ ] Shared `src/ui`: Editor (CodeMirror 6), CopyButton, SplitPane, Field, ErrorBanner, DataTable
-- [ ] `usePersistentState` (versioned localStorage keys)
-- [ ] `src/lib/native.ts` wrappers with browser fallbacks
-- [ ] Strict CSP (`connect-src 'none'`) and minimal Tauri capabilities
-- [ ] `src/tools/_template` + `npm run new-tool <id>`
-- [ ] GitHub Actions CI: lint, typecheck, test on every PR
+- [x] Tauri 2 + Vite + React + TypeScript (`strict`) project
+- [x] Tailwind wired to CSS-variable design tokens (light + dark)
+- [x] Vitest, ESLint, Prettier, `typecheck` script
+- [x] `src/tools/registry.ts` with `import.meta.glob` auto-discovery + `ToolManifest` / `Result<T>` types
+- [x] App shell: titlebar, sidebar (categories, filter, pinned), routing `/tool/:id`
+- [x] ⌘K command palette (`cmdk`)
+- [x] App-wide find bar (⌘F) + `useFindTargets` hook
+- [x] Shared `src/ui`: Editor (CodeMirror 6), CopyButton, SplitPane, Field, ErrorBanner, DataTable
+- [x] `usePersistentState` (versioned localStorage keys)
+- [x] `src/lib/native.ts` wrappers with browser fallbacks
+- [x] Strict CSP (`connect-src` limited to Tauri IPC) and minimal Tauri capabilities
+- [x] `src/tools/_template` + `npm run new-tool <id>`
+- [x] GitHub Actions CI: lint, typecheck, test on every PR
 
 ## Phase 1 — v0.1 tools
 

@@ -1,0 +1,231 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens — source of truth: design-system/MASTER.md.
+ * Components use the Tailwind names below (bg-surface, text-muted, …) or var(--…); never raw hex.
+ */
+:root {
+  color-scheme: light;
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f4f4f5;
+  --sidebar: #f4f4f5;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --border-input: #8e8e96;
+  --text: #09090b;
+  --text-muted: #71717a;
+  --text-subtle: #a1a1aa;
+  --accent: #0d9488;
+  --accent-text: #0f766e;
+  --accent-solid: #0f766e;
+  --on-accent: #ffffff;
+  --accent-subtle: rgb(13 148 136 / 0.1);
+  --ring-soft: rgb(13 148 136 / 0.22);
+  --success: #15803d;
+  --success-subtle: rgb(21 128 61 / 0.09);
+  --danger: #dc2626;
+  --danger-subtle: rgb(220 38 38 / 0.08);
+  --warning: #a16207;
+  --warning-subtle: rgb(161 98 7 / 0.09);
+  --find: rgb(250 204 21 / 0.42);
+  --find-current: rgb(249 115 22 / 0.4);
+  --find-current-ring: #c2410c;
+  --syntax-key: #0f766e;
+  --syntax-string: #b45309;
+  --syntax-number: #1d4ed8;
+  --syntax-boolean: #7c3aed;
+  --toast: #18181b;
+  --on-toast: #fafafa;
+  --overlay: rgb(9 9 11 / 0.32);
+  --shadow-pop: 0 8px 24px rgb(0 0 0 / 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #09090b;
+    --surface: #18181b;
+    --surface-2: #1f1f23;
+    --sidebar: #0c0c0e;
+    --border: #27272a;
+    --border-strong: #3f3f46;
+    --border-input: #71717a;
+    --text: #fafafa;
+    --text-muted: #a1a1aa;
+    --text-subtle: #71717a;
+    --accent: #2dd4bf;
+    --accent-text: #2dd4bf;
+    --accent-solid: #14b8a6;
+    --on-accent: #042f2e;
+    --accent-subtle: rgb(45 212 191 / 0.12);
+    --ring-soft: rgb(45 212 191 / 0.25);
+    --success: #4ade80;
+    --success-subtle: rgb(74 222 128 / 0.1);
+    --danger: #f87171;
+    --danger-subtle: rgb(248 113 113 / 0.12);
+    --warning: #fbbf24;
+    --warning-subtle: rgb(251 191 36 / 0.1);
+    --find: rgb(250 204 21 / 0.3);
+    --find-current: rgb(249 115 22 / 0.5);
+    --find-current-ring: #fb923c;
+    --syntax-key: #5eead4;
+    --syntax-string: #fbbf24;
+    --syntax-number: #93c5fd;
+    --syntax-boolean: #c4b5fd;
+    --toast: #fafafa;
+    --on-toast: #09090b;
+    --overlay: rgb(0 0 0 / 0.5);
+    --shadow-pop: 0 8px 24px rgb(0 0 0 / 0.45);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #09090b;
+  --surface: #18181b;
+  --surface-2: #1f1f23;
+  --sidebar: #0c0c0e;
+  --border: #27272a;
+  --border-strong: #3f3f46;
+  --border-input: #71717a;
+  --text: #fafafa;
+  --text-muted: #a1a1aa;
+  --text-subtle: #71717a;
+  --accent: #2dd4bf;
+  --accent-text: #2dd4bf;
+  --accent-solid: #14b8a6;
+  --on-accent: #042f2e;
+  --accent-subtle: rgb(45 212 191 / 0.12);
+  --ring-soft: rgb(45 212 191 / 0.25);
+  --success: #4ade80;
+  --success-subtle: rgb(74 222 128 / 0.1);
+  --danger: #f87171;
+  --danger-subtle: rgb(248 113 113 / 0.12);
+  --warning: #fbbf24;
+  --warning-subtle: rgb(251 191 36 / 0.1);
+  --find: rgb(250 204 21 / 0.3);
+  --find-current: rgb(249 115 22 / 0.5);
+  --find-current-ring: #fb923c;
+  --syntax-key: #5eead4;
+  --syntax-string: #fbbf24;
+  --syntax-number: #93c5fd;
+  --syntax-boolean: #c4b5fd;
+  --toast: #fafafa;
+  --on-toast: #09090b;
+  --overlay: rgb(0 0 0 / 0.5);
+  --shadow-pop: 0 8px 24px rgb(0 0 0 / 0.45);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-sidebar: var(--sidebar);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-input: var(--border-input);
+  --color-fg: var(--text);
+  --color-muted: var(--text-muted);
+  --color-subtle: var(--text-subtle);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-solid: var(--accent-solid);
+  --color-on-accent: var(--on-accent);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-danger: var(--danger);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-toast: var(--toast);
+  --color-on-toast: var(--on-toast);
+  --color-overlay: var(--overlay);
+
+  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: 'Geist Variable', 'Inter Variable', -apple-system, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --radius-badge: 6px;
+  --radius-control: 8px;
+  --radius-panel: 12px;
+
+  --shadow-popover: var(--shadow-pop);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font: 400 13.5px/20px var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+    user-select: none;
+    cursor: default;
+  }
+  input,
+  textarea,
+  select,
+  [contenteditable],
+  .selectable {
+    user-select: text;
+  }
+  button {
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--accent-subtle);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
+
+/* App-wide find highlights (CSS Custom Highlight API), shared by every DOM find target. */
+::highlight(devbench-find) {
+  background-color: var(--find);
+}
+::highlight(devbench-find-current) {
+  background-color: var(--find-current);
+}
+
+@layer components {
+  /* The tool area is a size container so split panes stack when the window is narrow. */
+  .tool-container {
+    container-type: inline-size;
+    container-name: tool;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .split > * + * {
+    border-left: 1px solid var(--border);
+  }
+  @container tool (max-width: 960px) {
+    .split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .split > * + * {
+      border-left: 0;
+      border-top: 1px solid var(--border);
+    }
+  }
+}

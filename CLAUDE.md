@@ -23,7 +23,7 @@ Before saying a change is done: `npm run lint && npm run typecheck && npm test` 
 
 ## Stack
 
-Tauri 2 (Rust shell) · React · Vite · TypeScript (`strict`) · Tailwind · Vitest · CodeMirror 6 (all code/text editors) · `cmdk` (⌘K palette) · Tabler icons (outline).
+Tauri 2 (Rust shell) · React · Vite · TypeScript (`strict`) · Tailwind · Vitest · CodeMirror 6 (all code/text editors) · `cmdk` (⌘K palette) · Lucide icons (`lucide-react`) · bundled fonts (`@fontsource-variable/*`).
 
 ## Layout
 
@@ -54,7 +54,7 @@ export interface ToolManifest {
   description: string;
   category: Category;    // 'time' | 'data' | 'encoding' | 'security' | 'generators' | 'text' | 'web'
   keywords: string[];    // extra ⌘K search terms
-  icon: string;          // Tabler outline icon name, e.g. 'braces'
+  icon: LucideIcon;      // e.g. Braces from 'lucide-react'
   component: React.LazyExoticComponent<React.ComponentType>;
 }
 ```
@@ -63,7 +63,7 @@ No central list to edit — adding the folder registers the tool.
 
 ## Hard rules
 
-1. **Offline and private.** No runtime network requests, no telemetry, no CDN fonts/scripts. Everything is bundled. The CSP enforces `connect-src 'none'`; never loosen it.
+1. **Offline and private.** No runtime network requests, no telemetry, no CDN fonts/scripts. Everything is bundled. The CSP's `connect-src` allows only Tauri's own IPC channel (`ipc: http://ipc.localhost`) — never a network host; never loosen it.
 2. **`logic.ts` is pure.** No React, DOM or Tauri imports. Deterministic: pass time (`now`) and randomness (`rng`) in as arguments.
 3. **Tools never import other tools.** Shared code goes in `src/ui` or `src/lib`.
 4. **Native/Tauri APIs only via `src/lib`** typed wrappers, each with a browser fallback so `npm run dev` works. Add Rust only when the web platform can't do it.
@@ -80,12 +80,14 @@ No central list to edit — adding the folder registers the tool.
 - Tests sit next to the code. Test logic, not React internals. Cover happy path, edge cases, invalid input.
 - Commits: Conventional Commits (`feat(jwt): verify RS256`). Branches: `feat/<tool-id>`, `fix/<topic>`, `chore/<topic>`.
 
-## Design system (approved mockup)
+## Design system
 
-- Layout: 38 px titlebar (with Offline indicator) · 150 px translucent sidebar (filter box with ⌘K hint, Pinned group with ⌘1–9, then category groups) · per-tool toolbar (segmented view switch left, actions right, **one** primary button max) · find bar under toolbar · content.
-- Type: system font (SF Pro) 12 px UI; SF Mono 11.5 px code.
-- **Accent: teal `#14b8a6`**; selection = accent at 15% alpha. Find highlights = yellow ~40% alpha.
-- Light/dark follows the system. All colors are CSS variables on `:root` consumed by Tailwind — **never hardcode hex in components**. Full token table in `docs/ARCHITECTURE.md`.
+**Source of truth: `design-system/MASTER.md`** (tokens live in `src/styles.css`; prototype in `design/prototype.html`).
+
+- Layout: 44 px titlebar (drag region, ⌘K, settings) · 240 px sidebar (Search, Pinned with ⌘1–9, category groups, Settings, "Local only") · tool header (title, description, actions — **one** primary button max) · one workspace surface (`Workspace` / `SplitPane`, stacks under 960 px) · status bar. Find bar floats top-right.
+- Type (bundled): Inter 13.5 px UI, Geist for headings, Geist Mono 12.5 px code. Minimum 12 px.
+- Zinc neutrals, **one teal accent** (`--accent` `#0d9488` / dark `#2dd4bf`). Radii 8 px controls, 12 px panels, 6 px badges. Controls 32 px high.
+- Light/dark follows the system (overridable in Settings). All colors are CSS variables mapped in `@theme` — use Tailwind names (`bg-surface`, `text-muted`, `text-accent-text`); **never hardcode hex in components**.
 - Copy: sentence case, verb-first buttons ("Format", "Copy rows"), no "please"/"successfully", errors say what happened + what to do.
 
 ## App-wide shortcuts
